@@ -147,13 +147,13 @@ async def get_devices():
 
 @api_router.post("/devices/init")
 async def init_devices():
-    """Initialize default devices"""
-    # Check if devices already exist
+    """Initialize default devices - idempotent operation"""
+    # Check if exactly 4 devices exist
     existing_count = await db.devices.count_documents({})
-    if existing_count >= 4:
-        return {"success": True, "message": "Devices already initialized"}
+    if existing_count == 4:
+        return {"success": True, "message": "Devices already initialized", "count": 4}
     
-    # Clear existing and create fresh
+    # Clear all and create fresh set
     await db.devices.delete_many({})
     
     devices = [
@@ -163,12 +163,16 @@ async def init_devices():
         Device(name="Main Door Lock", type="door")
     ]
     
+    docs_to_insert = []
     for device in devices:
         doc = device.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
-        await db.devices.insert_one(doc)
+        docs_to_insert.append(doc)
     
-    return {"success": True, "message": "Devices initialized"}
+    if docs_to_insert:
+        await db.devices.insert_many(docs_to_insert)
+    
+    return {"success": True, "message": "Devices initialized", "count": len(docs_to_insert)}
 
 @api_router.post("/devices/control")
 async def control_device(control: DeviceControl):
