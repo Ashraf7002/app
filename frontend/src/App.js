@@ -29,11 +29,16 @@ function App() {
 
   const initApp = async () => {
     try {
-      // Initialize devices
-      await axios.post(`${API}/devices/init`);
+      // Check if already initialized by checking users
+      const usersCheck = await axios.get(`${API}/users`);
       
-      // Create default user
-      const userRes = await axios.post(`${API}/users`, { name: "Admin User" });
+      if (usersCheck.data.length === 0) {
+        // First time - initialize everything
+        await axios.post(`${API}/devices/init`);
+        await axios.post(`${API}/users`, { name: "Admin User" });
+      }
+      
+      // Get current user
       const users = await axios.get(`${API}/users`);
       setUser(users.data[0]);
       
