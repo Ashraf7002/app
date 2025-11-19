@@ -436,28 +436,42 @@ void loop() {
   delay(2000); // Check every 2 seconds
 }`}
             </pre>
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 flex gap-2" style={{position: 'relative', zIndex: 9999}}>
               <Button 
-                onClick={() => {
-                  navigator.clipboard.writeText(document.querySelector('pre').textContent);
-                  toast.success('Code copied to clipboard!');
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const codeElement = document.querySelector('[data-testid="esp32-code-card"] pre');
+                  if (codeElement) {
+                    navigator.clipboard.writeText(codeElement.textContent);
+                    toast.success('Code copied to clipboard!');
+                  }
                 }}
                 variant="outline"
                 data-testid="copy-code-btn"
+                style={{position: 'relative', zIndex: 10000}}
               >
                 Copy Code
               </Button>
               <Button
-                onClick={() => {
-                  const element = document.createElement('a');
-                  const file = new Blob([document.querySelector('pre').textContent], {type: 'text/plain'});
-                  element.href = URL.createObjectURL(file);
-                  element.download = 'esp32_smart_home.ino';
-                  element.click();
-                  toast.success('Code downloaded!');
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const codeElement = document.querySelector('[data-testid="esp32-code-card"] pre');
+                  if (codeElement) {
+                    const element = document.createElement('a');
+                    const file = new Blob([codeElement.textContent], {type: 'text/plain'});
+                    element.href = URL.createObjectURL(file);
+                    element.download = 'esp32_smart_home.ino';
+                    document.body.appendChild(element);
+                    element.click();
+                    document.body.removeChild(element);
+                    toast.success('Code downloaded!');
+                  }
                 }}
                 variant="outline"
                 data-testid="download-code-btn"
+                style={{position: 'relative', zIndex: 10000}}
               >
                 Download .ino File
               </Button>
