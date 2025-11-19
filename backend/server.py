@@ -148,6 +148,14 @@ async def get_devices():
 @api_router.post("/devices/init")
 async def init_devices():
     """Initialize default devices"""
+    # Check if devices already exist
+    existing_count = await db.devices.count_documents({})
+    if existing_count >= 4:
+        return {"success": True, "message": "Devices already initialized"}
+    
+    # Clear existing and create fresh
+    await db.devices.delete_many({})
+    
     devices = [
         Device(name="Living Room Bulb", type="bulb"),
         Device(name="Bedroom Fan", type="fan"),
@@ -158,11 +166,7 @@ async def init_devices():
     for device in devices:
         doc = device.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
-        await db.devices.update_one(
-            {"id": doc['id']},
-            {"$set": doc},
-            upsert=True
-        )
+        await db.devices.insert_one(doc)
     
     return {"success": True, "message": "Devices initialized"}
 
